@@ -15,8 +15,8 @@ android {
         applicationId = "dev.alder"
         minSdk = 23
         targetSdk = 36
-        versionCode = 7
-        versionName = "1.3.1"
+        versionCode = 8
+        versionName = "1.4"
         // TVs are ARM; the x86 builds of ffmpeg's native code would only add size.
         ndk { abiFilters += listOf("armeabi-v7a", "arm64-v8a") }
     }
@@ -41,13 +41,18 @@ android {
     }
 
     buildTypes {
+        // Debug builds use the release key when it is here, so they install as an update over the TV's release build.
+        debug { signingConfigs.findByName("release")?.let { signingConfig = it } }
         release {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
             // -PdebugKey: an optimised build that installs over a debug one on a test TV (same key, data kept).
             signingConfig = signingConfigs.findByName("release")?.takeUnless { project.hasProperty("debugKey") }
-                ?: signingConfigs.getByName("debug")
+                ?: signingConfigs.getByName("debug").also {
+                    // A release with the debug key can't update the published app: say so, so it isn't published by mistake.
+                    if (keys == null) logger.warn("keystore.properties not found: release builds use the debug key")
+                }
         }
     }
 }
