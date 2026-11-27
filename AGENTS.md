@@ -9,14 +9,13 @@ Upstream is merged into `main` regularly, so every fork change is a future merge
 Fork-only changes so far:
 
 - `Updates.kt`: `LATEST` points at this fork's releases. Merges from upstream must keep this line.
-- `res/drawable-anydpi-v26/logo.xml` and `res/drawable-nodpi/logo_foreground.webp`: an adaptive launcher icon (dark background) so Google TV doesn't show the transparent logo on white. Drop both if upstream adds its own adaptive icon.
 - `AGENTS.md`: this file.
 
 To sync: `git fetch upstream && git merge upstream/main`. Then build, and check that the `LATEST` line still points at the fork.
 
 ## Build
 
-- Run Gradle as `sh ./gradlew …`. Upstream commits `gradlew` without the executable bit; keep it that way so it doesn't show up as a fork change.
+- Run Gradle as `sh ./gradlew …`.
 - `sh ./gradlew assembleRelease test` builds `app/build/outputs/apk/release/app-release.apk` and runs the unit tests.
 - Media3 is pinned to the version of Jellyfin's ffmpeg decoder (`app/build.gradle.kts`). Bump both together or neither.
 
@@ -24,7 +23,7 @@ To sync: `git fetch upstream && git merge upstream/main`. Then build, and check 
 
 Release builds are signed with the key named in `keystore.properties` (git-ignored, repo root). The TVs run builds signed with that key, so:
 
-- Install only release builds on them. A build signed with another key (any debug build) can only be installed by uninstalling Alder first, which deletes its profiles.
+- Install only builds signed with that key. Release builds always are; debug builds are too when `keystore.properties` is present. A build signed with another key can only be installed by uninstalling Alder first, which deletes its profiles.
 - Never commit, copy or print the keystore or `keystore.properties`.
 
 ## Installing on a TV
